@@ -20,11 +20,27 @@
   <a href="https://github.com/Ayberkrk/timoshenko/labels/good%20first%20issue"><img alt="Good first issues" src="https://img.shields.io/github/issues/Ayberkrk/timoshenko/good%20first%20issue?style=for-the-badge&label=good%20first%20issues"></a>
 </p>
 
-Timoshenko packages common structural calculations, modal analysis, sensor
-workflows, and monitoring components so applications can reuse them instead
-of rebuilding the same foundations for every project. It is an embeddable
-Python library, not a hosted monitoring service or a general finite-element
-solver.
+Monitoring a bridge or building usually means writing the same code again:
+modal identification from accelerometer records, comparison against a
+reference model, stiffness updating, and a decision on whether a frequency
+shift needs an engineer's review. Timoshenko packages these steps as a
+tested, embeddable Python library so a monitoring application can call them
+instead of rebuilding them.
+
+- **Modal identification:** peak picking, FDD/EFDD and covariance-driven SSI,
+  including asynchronous channel alignment
+- **Model comparison and updating:** frequency and MAC checks, global and
+  per-story stiffness updating, environmental normalization
+- **Health assessment:** evidence-oriented mode-change reports with a review
+  threshold that you choose explicitly
+- **Structural models:** shear buildings plus linear 2D/3D trusses and frames
+  (static, modal, buckling, Newmark time history)
+- **Monitoring runtime:** rolling-window sessions with SQLite/PostgreSQL
+  history and CSV, MQTT and OGC SensorThings sources
+- **Engineering calculations:** section properties, beam, torsion and
+  buckling formulas, and GUM/Monte Carlo uncertainty
+
+It is not a hosted monitoring service or a general finite-element solver.
 
 > **Alpha:** the API may still change between releases. Every behavior change
 > is listed in the [changelog](https://timoshenko.readthedocs.io/en/latest/changelog/).
