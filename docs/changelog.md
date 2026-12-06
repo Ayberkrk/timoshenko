@@ -4,47 +4,43 @@ Timoshenko follows [semantic versioning](https://semver.org/). While the
 package is alpha, minor releases may still refine the API, and any behavior
 change is listed here.
 
-## Unreleased
+## 2.2.0
 
-- Added a runnable synthetic SSI-COV example comparing three shear-building
-  frequencies and damping estimates with the generating modal model.
+Adds 3D structural analysis, time-history response, covariance-driven
+stochastic subspace identification and pluggable history storage. Existing
+results do not change; the one behavior change is in validation messages,
+listed under "Changed".
 
-- Added covariance-driven SSI, optional EFDD damping and calibrated timestamp
-  alignment for asynchronous multi-channel records.
-- Added linear 3D truss/frame analyses and Newmark time-history response for
+**Added**
+
+- Linear 3D truss and frame analyses, and Newmark time-history response for
   2D and 3D structural models.
-- Added a common history-store protocol, SQLite v1→v2 migration and pruning,
+- Covariance-driven SSI, optional EFDD damping and calibrated timestamp
+  alignment for asynchronous multi-channel records.
+- A common history-store protocol, SQLite v1 to v2 migration and pruning,
   plus an optional PostgreSQL backend with a dedicated CI integration service.
-- Added per-story stiffness fitting for complete shear-building modal sets and
+- Per-story stiffness fitting for complete shear-building modal sets and
   linear environmental frequency normalization from caller-supplied baseline
   records and covariates.
-- Added ascending-order validation for per-story modal updates and optional
+- Ascending-order validation for per-story modal updates and optional
   Poisson-ratio consistency checks for 3D frame materials.
-
+- JSON-ready `to_dict()` methods on the closed-form beam, pressure, shaft,
+  strength, vibration and section-property result classes.
 - `tm.HarmonicResponse`, the result type of `tm.harmonic_response`, is
   exported from the top-level package.
-- `python -m pytest --cov` now fails when total line coverage drops below 90%
-  (`fail_under` in `pyproject.toml`).
+- New runnable examples: synthetic SSI-COV identification of a shear
+  building, synthetic earthquake base excitation of a two-storey portal with
+  Rayleigh damping, multi-channel FDD with a modal assurance criterion check
+  (`examples/multichannel_fdd.py`), and an SDOF harmonic response swept
+  through resonance (`examples/harmonic_response.py`).
 
 **Changed**
 
 - Validation errors from the pressure, shaft, stability and plane-stress
   formulas now name the offending argument.
-
-**Added**
-
-- Synthetic earthquake base-excitation example for a two-storey portal with
-  Rayleigh damping, roof displacement, base shear and a quasi-static check.
-
-- JSON-ready `to_dict()` methods on the closed-form beam, pressure, shaft,
-  strength, vibration and section-property result classes.
-- Multi-channel FDD example `examples/multichannel_fdd.py`: a synthetic
-  three-story shear building whose modes are identified with
-  `tm.identify_fdd` and checked against the analytical model with the modal
-  assurance criterion.
-- SDOF harmonic response example `examples/harmonic_response.py`: a 5%
-  damped oscillator swept through resonance, whose peak dynamic
-  amplification is checked against the closed-form value.
+- `python -m pytest --cov` now fails when total line coverage drops below 90%
+  (`fail_under` in `pyproject.toml`), and every script in `examples/` runs in
+  CI. The test suite also runs on Windows and macOS.
 
 ## 2.1.0
 
