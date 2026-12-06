@@ -159,7 +159,7 @@ from .vibration import (
     rayleigh_damping_coefficients,
 )
 
-__version__ = "2.1.0"
+__version__ = "2.2.0"
 
 __all__ = [
     "AlignmentResult",
