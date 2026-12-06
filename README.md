@@ -23,7 +23,7 @@
 | src/timoshenko/multichannel.py   |       80 |        0 |    100% |           |
 | src/timoshenko/observations.py   |       58 |        5 |     91% |40, 42, 91-92, 95 |
 | src/timoshenko/oma.py            |      175 |       19 |     89% |104, 108, 149, 166, 269, 284, 289, 299, 303, 310, 330, 332, 334, 339, 342, 344-345, 349, 361 |
-| src/timoshenko/plugins.py        |       87 |       10 |     89% |45, 47, 78, 112, 127-130, 138, 141 |
+| src/timoshenko/plugins.py        |       87 |        4 |     95% |78, 129, 138, 141 |
 | src/timoshenko/polygon.py        |      190 |       21 |     89% |107, 116, 133, 141, 143, 149, 164, 185, 189, 194, 208, 211, 217-218, 220, 222, 231, 233-234, 238, 240 |
 | src/timoshenko/postgres.py       |      201 |       43 |     79% |46, 49, 53-54, 88, 181-182, 185, 189, 218, 229, 276, 357, 371, 379, 392-395, 406, 427, 437-459, 462-468, 473-490 |
 | src/timoshenko/pressure.py       |       15 |        0 |    100% |           |
@@ -44,7 +44,7 @@
 | src/timoshenko/uncertainty.py    |      172 |        7 |     96% |127-128, 180, 185, 215-216, 232 |
 | src/timoshenko/update.py         |       22 |        0 |    100% |           |
 | src/timoshenko/vibration.py      |       83 |        2 |     98% |   57, 132 |
-| **TOTAL**                        | **5022** |  **339** | **93%** |           |
+| **TOTAL**                        | **5022** |  **333** | **93%** |           |
 
 
 ## Setup coverage badge
