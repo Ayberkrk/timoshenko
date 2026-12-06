@@ -989,3 +989,61 @@ def test_sensorthings_requires_open_state_and_close_resets_pagination():
     source.open()
     assert source.read_batch().count == 0
     source.close()
+
+
+def test_plugin_rejects_invalid_factory_without_publishing_contributions():
+    class InvalidFactory(GoodPlugin):
+        name = "invalid_factory"
+
+        def register(self, registry):
+            registry.register_source("staged", lambda: ListSource([]))
+            registry.register_source("broken", None)
+
+    registry = tm.PluginRegistry()
+    registry.register(GoodPlugin())
+    with pytest.raises(tm.PluginLoadError, match="source factory must be callable"):
+        registry.register(InvalidFactory())
+    assert registry.installed_plugins == ("demo",)
+    assert registry.source_names == ("list",)
+
+
+def test_plugin_rejects_duplicate_names_after_normalization():
+    class DuplicateSource(GoodPlugin):
+        name = "duplicate_source"
+
+        def register(self, registry):
+            registry.register_source("sensor", lambda: ListSource([]))
+            registry.register_source(" SENSOR ", lambda: ListSource([]))
+
+    registry = tm.PluginRegistry()
+    with pytest.raises(tm.PluginLoadError, match="registered more than once"):
+        registry.register(DuplicateSource())
+    assert registry.source_names == ()
+    assert registry.installed_plugins == ()
+
+
+def test_source_factory_must_return_an_observation_source():
+    class InvalidSource(GoodPlugin):
+        name = "invalid_source"
+
+        def register(self, registry):
+            registry.register_source("broken", lambda: object())
+
+    registry = tm.PluginRegistry()
+    registry.register(InvalidSource())
+    with pytest.raises(tm.PluginError, match="did not return an ObservationSource"):
+        registry.create_source("broken")
+
+
+def test_failed_entry_point_identifies_the_plugin(monkeypatch):
+    from timoshenko import plugins
+
+    class BrokenEntryPoint:
+        name = "broken_plugin"
+
+        def load(self):
+            raise RuntimeError("import failed")
+
+    monkeypatch.setattr(plugins, "entry_points", lambda *, group: [BrokenEntryPoint()])
+    with pytest.raises(tm.PluginLoadError, match="broken_plugin.*import failed"):
+        tm.PluginRegistry.load_entry_points()
