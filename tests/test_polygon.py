@@ -199,3 +199,48 @@ def test_polygon_section_properties_to_dict_is_json_ready():
     assert list(data) == fields
     assert data == {name: getattr(result, name) for name in fields}
     assert json.loads(json.dumps(data)) == data
+
+
+@pytest.mark.parametrize(
+    ("vertices", "message"),
+    [
+        ([(0, 0), (1, 0)], "at least three distinct vertices"),
+        ([(0, 0), (1, 0), (0, float("nan"))], "coordinates must be finite"),
+        ([(0, 0), (1, 0), (0, 1, 2)], "iterable of finite"),
+        ([None, (1, 0), (0, 1)], "iterable of finite"),
+    ],
+)
+def test_polygon_rejects_invalid_vertex_data(vertices, message):
+    with pytest.raises(ValueError, match=message):
+        tm.polygon_section(vertices)
+
+
+@pytest.mark.parametrize("load", ["axial_force_n", "moment_x_n_m", "moment_y_n_m"])
+def test_polygon_stress_rejects_nonfinite_loads(load):
+    section = tm.polygon_section(rectangle(0, 0, 1, 1))
+    with pytest.raises(ValueError, match="force and moments must be finite"):
+        tm.polygon_bending_stress_pa(section, [(0, 0)], **{load: float("nan")})
+
+
+@pytest.mark.parametrize(
+    ("points", "message"),
+    [
+        ([], "at least one stress sample point"),
+        ([(0, 0, 0)], "exactly two coordinates"),
+        ([(float("inf"), 0)], "coordinates must be finite"),
+        ([None], "finite \\(x, y\\) coordinate pairs"),
+    ],
+)
+def test_polygon_stress_rejects_invalid_points(points, message):
+    section = tm.polygon_section(rectangle(0, 0, 1, 1))
+    with pytest.raises(ValueError, match=message):
+        tm.polygon_bending_stress_pa(section, points)
+
+
+def test_polygon_stress_requires_valid_section_and_inertia():
+    with pytest.raises(TypeError, match="section must be a PolygonSectionProperties"):
+        tm.polygon_bending_stress_pa(None, [(0, 0)])
+    section = tm.polygon_section(rectangle(0, 0, 1, 1))
+    singular = dataclasses.replace(section, second_moment_x_m4=0.0)
+    with pytest.raises(ValueError, match="inertia tensor must be positive definite"):
+        tm.polygon_bending_stress_pa(singular, [(0, 0)])
