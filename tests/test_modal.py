@@ -389,7 +389,8 @@ def test_review_flag_needs_a_threshold():
         structure=structure, observations=sine_record([damaged], [1.0], n=16384)
     )
     assert health.mode_changes[0].change_pct == pytest.approx(-10.0, abs=0.1)
-    assert not health.review_recommended and health.review_threshold_pct is None
+    assert not health.review_recommended
+    assert health.review_threshold_pct is None
     assert any("No review threshold" in note for note in health.limitations)
     flagged = tm.health.assess(
         structure=structure,
