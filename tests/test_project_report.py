@@ -242,7 +242,8 @@ def test_report_escapes_user_text_and_lists_limits(tmp_path):
     manifest, _ = write_project(tmp_path)
     result = tm.run_project(manifest)
     html = tm.report.to_html(result)
-    assert "<b>tower</b>" not in html and "&lt;b&gt;tower&lt;/b&gt;" in html
+    assert "<b>tower</b>" not in html
+    assert "&lt;b&gt;tower&lt;/b&gt;" in html
     assert "not a diagnosis of damage" in html
     saved = tm.report.save_html(result, tmp_path / "out" / "report.html")
     assert saved.read_text(encoding="utf-8") == html

@@ -270,7 +270,9 @@ def test_duplicate_batch_is_not_reanalyzed(tmp_path):
         first = session.ingest(batch(0, 256, batch_id="b1", source_id="s"))
         again = session.ingest(batch(0, 256, batch_id="b1", source_id="s"))
         assert len(first.reports) == 1
-        assert again.duplicate_batch and again.reports == () and again.accepted_count == 0
+        assert again.duplicate_batch
+        assert again.reports == ()
+        assert again.accepted_count == 0
 
 
 def test_restore_rebuilds_latest_contiguous_window(tmp_path):
@@ -352,7 +354,8 @@ def test_redelivered_batch_after_mid_batch_failure_reaches_the_session(tmp_path,
         assert store.observations(sensor_id="a") == ()
         retry = session.ingest(delivery)
         assert session._buffers["a"][-1][0] == 127
-        assert retry.out_of_order_count == 64 and retry.accepted_count == 64
+        assert retry.out_of_order_count == 64
+        assert retry.accepted_count == 64
         assert len(store.observations(sensor_id="a")) == 128
         assert session.ingest(delivery).duplicate_batch
 

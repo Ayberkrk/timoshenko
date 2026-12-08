@@ -75,7 +75,8 @@ def test_csv_source_accepts_zulu_iso_timestamps(tmp_path):
     )
     source.open()
     item = source.read_batch().observations[0]
-    assert item.timestamp == 1704067200.0 and item.name == "a"
+    assert item.timestamp == 1704067200.0
+    assert item.name == "a"
     source.close()
 
 
@@ -129,7 +130,8 @@ def test_runner_closes_source_on_read_error_and_early_exit():
     partial = ListSource([obs_batch(0, 8, "b1"), obs_batch(8, 8, "b2")])
     with tm.SessionRunner(partial, session(), max_batches=1) as runner:
         assert len(list(runner)) == 1
-    assert partial.closed == 1 and partial.batches
+    assert partial.closed == 1
+    assert partial.batches
 
 
 def test_runner_requires_context_manager():
@@ -266,7 +268,8 @@ def test_failed_plugin_registration_is_not_partially_visible():
     registry = tm.PluginRegistry()
     with pytest.raises(tm.PluginLoadError):
         registry.register(Partial())
-    assert registry.source_names == () and registry.installed_plugins == ()
+    assert registry.source_names == ()
+    assert registry.installed_plugins == ()
 
 
 def test_installed_entry_points_load():
@@ -478,7 +481,8 @@ def test_mqtt_credentials_tls_and_duplicate_open():
             source.open()
     finally:
         source.close()
-    assert client.disconnected and client.loop_stopped
+    assert client.disconnected
+    assert client.loop_stopped
     source.close()  # Closing an already-closed source is harmless.
 
 
