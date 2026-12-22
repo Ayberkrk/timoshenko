@@ -1,6 +1,8 @@
 """Shape swaps, complex phases, no fallback and real Welch FDD."""
 
 from dataclasses import replace
+import math
+import sys
 import unittest
 
 import numpy as np
@@ -53,6 +55,43 @@ class TestShapePairing(unittest.TestCase):
             ),
             1,
         )
+
+    def test_decimal_frequency_cutoff_and_adjacent_outside(self):
+        ref = ModalReference("base", (4,), ("x", "y"), ((1, 0),))
+        for boundary, outward in ((3.8, -math.inf), (4.2, math.inf)):
+            with self.subTest(boundary=boundary):
+                at = pair_modes_by_shape(
+                    ref, fdd(mode(boundary, 1, 0)), relative_frequency_window=0.05, minimum_mac=1
+                )
+                self.assertEqual(len(at.pairs), 1)
+                self.assertEqual(at.pairs[0].relative_frequency_difference, abs(boundary - 4) / 4)
+                outside = pair_modes_by_shape(
+                    ref,
+                    fdd(mode(math.nextafter(boundary, outward), 1, 0)),
+                    relative_frequency_window=0.05,
+                    minimum_mac=1,
+                )
+                self.assertEqual(outside.pairs, ())
+                self.assertEqual(outside.unpaired_observed[0].reason, "outside_frequency_window")
+
+    def test_zero_and_extreme_frequency_windows(self):
+        smallest = math.ulp(0.0)
+        largest = sys.float_info.max
+        for reference, observed, window, accepted in (
+            (4.0, 4.0, 0.0, True),
+            (4.0, math.nextafter(4.0, -math.inf), 0.0, False),
+            (4.0, math.nextafter(4.0, math.inf), 0.0, False),
+            (1e308, 1.5e292, math.nextafter(1.0, 0.0), True),
+            (largest, largest, 1.0, True),
+            (smallest, math.ldexp(1.0, -50), largest, False),
+            (smallest, math.nextafter(math.ldexp(1.0, -50), 0.0), largest, True),
+        ):
+            with self.subTest(reference=reference, observed=observed, window=window):
+                ref = ModalReference("base", (reference,), ("x", "y"), ((1, 0),))
+                result = pair_modes_by_shape(
+                    ref, fdd(mode(observed, 1, 0)), relative_frequency_window=window, minimum_mac=1
+                )
+                self.assertEqual(bool(result.pairs), accepted)
 
     def test_empty_and_bad_channel_metadata(self):
         ref = ModalReference("base", (4,), ("x", "y"), ((1, 0),))

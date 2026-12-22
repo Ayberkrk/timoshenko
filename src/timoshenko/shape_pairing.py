@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from fractions import Fraction
 import math
 from typing import Literal
 
@@ -48,6 +49,18 @@ def _scaled(shape: tuple[complex, ...]) -> tuple[complex, ...]:
     return tuple(complex(x.real / scale, x.imag / scale) for x in shape)
 
 
+def _frequency_bounds(hz: float, window: Fraction) -> tuple[float, float]:
+    # Round each endpoint once in Hz. Normalizing the measured difference first
+    # can send a representable endpoint such as 4.2 Hz outside a 4 Hz ±5% window.
+    frequency = Fraction(hz)
+    lower = float(frequency * (1 - window)) if window < 1 else 0.0
+    try:
+        upper = float(frequency * (1 + window))
+    except OverflowError:
+        upper = math.inf
+    return lower, upper
+
+
 def pair_modes_by_shape(
     reference: ModalReference,
     observed: FDDResult,
@@ -57,7 +70,9 @@ def pair_modes_by_shape(
 ) -> ShapePairing:
     """Associate FDD shapes one-to-one using explicit inclusive cutoffs.
 
-    The relative difference is abs(observed_hz - reference_hz) / reference_hz.
+    Endpoints are rounded once to representable Hz values. The reported and
+    tie-breaking difference remains abs(observed_hz - reference_hz) /
+    reference_hz; an unrepresentable difference cannot be scored.
     The caller maps axes and supplies measurements on compatible scales and
     physical quantities. Ordering is aligned by channel ID; units are not
     converted. Totals prefer more MAC, then less relative frequency difference,
@@ -80,6 +95,8 @@ def pair_modes_by_shape(
     if len(set(units.values())) != 1 or any(not unit.strip() for unit in units.values()):
         raise ValueError("result channels must share the same nonempty unit")
     reference_shapes = [_scaled(shape) for shape in reference.shapes]
+    window = Fraction(float(relative_frequency_window))
+    bounds = [_frequency_bounds(hz, window) for hz in reference.frequencies_hz]
     rows: list[list[Candidate | None]] = []
     ref_window = [False] * len(reference_shapes)
     obs_window = []
@@ -96,11 +113,11 @@ def pair_modes_by_shape(
         shape = _scaled(tuple(by_name[name] for name in names))
         row: list[Candidate | None] = []
         inside = False
-        for j, (hz, ref_shape) in enumerate(
-            zip(reference.frequencies_hz, reference_shapes, strict=True)
+        for j, (hz, ref_shape, (lower, upper)) in enumerate(
+            zip(reference.frequencies_hz, reference_shapes, bounds, strict=True)
         ):
             delta = abs(mode.frequency_hz - hz) / hz
-            if delta > relative_frequency_window:
+            if not lower <= mode.frequency_hz <= upper or not math.isfinite(delta):
                 row.append(None)
                 continue
             inside = ref_window[j] = True
