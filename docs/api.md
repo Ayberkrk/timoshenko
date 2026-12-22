@@ -215,3 +215,18 @@ First-order (GUM) and Monte Carlo propagation through scalar equations.
 | `tm.propagate_uncertainty` | Propagate input standard uncertainties through a scalar callable. |
 | `tm.UncertaintyResult` | Scalar estimate and propagated uncertainty with method provenance. |
 | `tm.UncertaintyError` | Raised when uncertainty inputs or equation evaluations are invalid. |
+
+### Reference-only modal comparison
+
+- `tm.ModalReference`: positive baseline frequencies, optional channel-aligned
+  shapes, and their original mode indices. `from_modal_analysis` projects
+  selected planar modes into explicitly mapped translational channels.
+- `tm.ReferenceAssessment`: reference-only assessment from
+  `timoshenko.health.assess(reference=..., observations=...)`.
+- `tm.pair_modes_by_shape`: opt-in one-to-one FDD pairing with explicit
+  relative frequency and MAC thresholds.
+- `tm.ShapePairing`: pairs with MAC and relative frequency difference,
+  plus unpaired modes and reasons.
+
+See [Advanced OMA](advanced-oma.md#pairing-a-projected-modal-reference) for
+channel mapping, exact tie rules, and interpretation limits.
