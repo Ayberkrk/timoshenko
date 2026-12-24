@@ -4,6 +4,11 @@ Timoshenko follows [semantic versioning](https://semver.org/). While the
 package is alpha, minor releases may still refine the API, and any behavior
 change is listed here.
 
+## Unreleased
+
+- Add an explicitly mapped planar modal reference and opt-in FDD shape pairing
+  for reference-only assessments, without changing existing Structure assessments.
+
 ## 2.2.0
 
 Adds 3D structural analysis, time-history response, covariance-driven

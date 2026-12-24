@@ -47,7 +47,7 @@ from .beams import (
 from .csv_source import CSVObservationSource, CSVSourceError
 from .dynamics import TimeHistoryResult, analyze_time_history
 from .environmental import EnvironmentalFrequencyBaseline, fit_environmental_baseline
-from .health import HealthAssessment
+from .health import HealthAssessment, ReferenceAssessment
 from .mechanics import (
     average_shear_stress,
     axial_strain,
@@ -58,6 +58,7 @@ from .mechanics import (
     youngs_modulus_from_shear,
 )
 from .modal import ModalResult, Mode
+from .modal_reference import ModalReference
 from .model_update import StoryUpdateResult, update_story_stiffness
 from .monitor import MonitoringResult, monitor
 from .mqtt import MqttObservationSource, MQTTSourceError
@@ -107,6 +108,7 @@ from .session import (
     SessionRestoreResult,
 )
 from .shafts import CircularTorsionResult, circular_shaft_torsion
+from .shape_pairing import ShapePairing, pair_modes_by_shape
 from .ssi import SSIMode, SSIResult, identify_ssi
 from .stability import euler_critical_load, slenderness_ratio
 from .storage import BatchAppendResult, HistoryStore, SQLiteStore
@@ -171,6 +173,10 @@ __all__ = [
     "FrameSection3D",
     "HistoryStore",
     "HealthAssessment",
+    "ModalReference",
+    "ReferenceAssessment",
+    "ShapePairing",
+    "pair_modes_by_shape",
     "EnvironmentalFrequencyBaseline",
     "StoryUpdateResult",
     "Asset",

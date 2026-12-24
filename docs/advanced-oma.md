@@ -116,3 +116,44 @@ The additions are `tm.SSIMode`, `tm.SSIResult`, `tm.identify_ssi`,
 `estimate_damping` flag, while `FDDMode` gains nullable damping fields. The
 test suite includes noisy stochastic modes, shape MAC, modal damping, channel
 offset and calibration, downsampling, large gaps, and invalid time grids.
+
+## Pairing a projected modal reference
+
+Use `ModalReference.from_modal_analysis` to select positive modes from a planar
+structural analysis and project them onto named translational sensor channels.
+This example assumes `solver_result` is a planar modal result, with an x sensor
+at node 1 and a y sensor at node 2, and `observations` is aligned multichannel data.
+
+```python
+import timoshenko as tm
+from timoshenko.health import assess
+
+reference = tm.ModalReference.from_modal_analysis(
+    solver_result,
+    reference_id="baseline-a",
+    channel_names=("east", "north"),
+    channel_to_dof={"east": (1, "ux"), "north": (2, "uy")},
+)
+assessment = assess(
+    reference=reference,
+    observations=observations,
+    relative_frequency_window=0.05,
+    minimum_mac=0.90,
+)
+```
+
+The numbers above illustrate caller-chosen thresholds, not engineering defaults.
+Frequency difference is relative to the reference frequency and both cutoffs are
+inclusive. The assignment maximizes total complex MAC first, then minimizes
+total relative frequency difference; exact ties prefer the lower original
+reference index in observed order. Unmatched contributes zero to both totals;
+an admissible zero-MAC pair with positive frequency difference can lose to
+no match. Mode indices in pairing evidence are zero-based; displayed mode
+numbers are one-based. The layered reason identifies whether a mode lacked a
+counterpart, failed the window or MAC cutoff, or was not chosen by the assignment.
+
+The caller is responsible for compatible axes, measurement quantities, scaling,
+and model validity. The system aligns by channel name but does not convert
+units or establish that a supplied FDD record came from the same waveform.
+Omit both shape thresholds to compare by frequency alone. Reference assessment
+does not update a model, diagnose damage or determine structural safety.
