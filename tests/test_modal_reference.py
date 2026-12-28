@@ -5,6 +5,7 @@ import math
 import unittest
 
 import numpy as np
+import pytest
 
 from timoshenko.modal_reference import ModalReference
 from timoshenko.structural import AxialMember, FrameNode, StructuralModel, analyze_modes
@@ -36,7 +37,7 @@ class ModalReferenceTests(unittest.TestCase):
         reference = self.project()
         np.testing.assert_allclose(reference.frequencies_hz, (4, 5), atol=1e-12, rtol=0)
         np.testing.assert_allclose(np.abs(reference.shapes), ((0, 1), (1, 0)), atol=1e-12, rtol=0)
-        self.assertEqual(reference.channel_names, ("y", "x"))
+        assert reference.channel_names == ("y", "x")
 
     def test_preserves_selected_original_indices(self):
         result = replace(
@@ -44,24 +45,24 @@ class ModalReferenceTests(unittest.TestCase):
             frequencies_hz=(0.0, 4.0, 5.0),
             mode_shapes=(self.result.mode_shapes[0], *self.result.mode_shapes),
         )
-        self.assertEqual(self.project(result, mode_indices=(2, 1)).source_mode_indices, (2, 1))
-        with self.assertRaisesRegex(ValueError, "positive"):
+        assert self.project(result, mode_indices=(2, 1)).source_mode_indices == (2, 1)
+        with pytest.raises(ValueError, match="positive"):
             self.project(result)
 
     def test_rejects_invalid_mapping(self):
-        for mapping in (
-            {"x": (1, "ux")},
-            {"x": (1, "ux"), "y": (-1, "uy")},
-            {"x": (1, "ux"), "y": (True, "uy")},
-            {"x": (1, "ux"), "y": (40, "uy")},
-            {"x": (1, "ux"), "y": (2, "rz")},
+        for mapping, message in (
+            ({"x": (1, "ux")}, "cover exactly the named channels"),
+            ({"x": (1, "ux"), "y": (-1, "uy")}, "nonnegative node and ux or uy"),
+            ({"x": (1, "ux"), "y": (True, "uy")}, "nonnegative node and ux or uy"),
+            ({"x": (1, "ux"), "y": (40, "uy")}, "not present in the planar shape"),
+            ({"x": (1, "ux"), "y": (2, "rz")}, "nonnegative node and ux or uy"),
         ):
-            with self.subTest(mapping=mapping), self.assertRaises(ValueError):
+            with self.subTest(mapping=mapping), pytest.raises(ValueError, match=message):
                 self.project(channel_to_dof=mapping)
 
     def test_rejects_unobservable_mode(self):
-        with self.assertRaisesRegex(ValueError, "nonzero"):
+        with pytest.raises(ValueError, match="nonzero"):
             self.project(channel_names=("x",), channel_to_dof={"x": (1, "ux")})
 
     def test_frequencies_only(self):
-        self.assertEqual(ModalReference("synthetic", (4.0,)).source_mode_indices, (0,))
+        assert ModalReference("synthetic", (4.0,)).source_mode_indices == (0,)

@@ -5,6 +5,7 @@ import math
 import unittest
 
 import numpy as np
+import pytest
 
 import timoshenko as tm
 from timoshenko import health
@@ -46,66 +47,59 @@ class ReferenceAssessmentTests(unittest.TestCase):
 
     def test_end_to_end(self):
         assessment = self.assess(modal_result=None)
-        self.assertEqual(assessment.status, "evidence_available")
-        self.assertEqual([change.mode_number for change in assessment.mode_changes], [1, 2])
-        self.assertTrue(all(change.resolution_limited for change in assessment.mode_changes))
-        self.assertEqual(assessment.to_dict()["reference_id"], "synthetic-bars")
-        self.assertEqual(len(assessment.to_dict()["shape_pairing"]["pairs"]), 2)
-        self.assertFalse(assessment.review_recommended)
+        assert assessment.status == "evidence_available"
+        assert [change.mode_number for change in assessment.mode_changes] == [1, 2]
+        assert all(change.resolution_limited for change in assessment.mode_changes)
+        assert assessment.to_dict()["reference_id"] == "synthetic-bars"
+        assert len(assessment.to_dict()["shape_pairing"]["pairs"]) == 2
+        assert not assessment.review_recommended
 
     def test_no_evidence_does_not_raise_review(self):
         empty = replace(self.fdd, modes=(), status="no_peaks_found")
         a = self.assess(modal_result=empty, review_threshold_pct=1)
-        self.assertEqual(a.status, "insufficient_evidence")
-        self.assertFalse(a.review_recommended)
-        self.assertEqual(len(a.to_dict()["shape_pairing"]["unpaired_reference"]), 2)
+        assert a.status == "insufficient_evidence"
+        assert not a.review_recommended
+        assert len(a.to_dict()["shape_pairing"]["unpaired_reference"]) == 2
         modes = (replace(self.fdd.modes[0], frequency_hz=3),)
         reduced = replace(self.fdd, modes=modes)
-        self.assertTrue(
-            self.assess(
-                modal_result=reduced, relative_frequency_window=0.5, review_threshold_pct=1
-            ).review_recommended
-        )
+        assert self.assess(
+            modal_result=reduced, relative_frequency_window=0.5, review_threshold_pct=1
+        ).review_recommended
         unusable = replace(reduced, status="bad_data")
-        self.assertFalse(
-            self.assess(
-                modal_result=unusable, relative_frequency_window=0.5, review_threshold_pct=1
-            ).review_recommended
-        )
+        assert not self.assess(
+            modal_result=unusable, relative_frequency_window=0.5, review_threshold_pct=1
+        ).review_recommended
 
     def test_mutual_exclusion_and_no_implicit_threshold(self):
-        with self.assertRaisesRegex(ValueError, "mutually exclusive"):
+        with pytest.raises(ValueError, match="mutually exclusive"):
             self.assess(structure=tm.Structure([1e5], [2e8]))
-        with self.assertRaisesRegex(ValueError, "both"):
+        with pytest.raises(ValueError, match="both"):
             self.assess(minimum_mac=None)
         for different in (
             replace(self.fdd, units=("mm", "mm")),
             replace(self.fdd, sampling_hz=64),
             replace(self.fdd, sample_count=2048),
         ):
-            with self.assertRaisesRegex(ValueError, "metadata"):
+            with pytest.raises(ValueError, match="metadata"):
                 self.assess(modal_result=different)
 
     def test_frequency_only_reference_and_legacy_serialization(self):
         a = self.assess(relative_frequency_window=None, minimum_mac=None)
-        self.assertEqual(len(a.mode_changes), 2)
-        self.assertNotIn("shape_pairing", a.to_dict())
+        assert len(a.mode_changes) == 2
+        assert "shape_pairing" not in a.to_dict()
         b = health.assess(
             structure=tm.Structure([1e5], [2e8]),
             observations=self.observations,
             modal_result=self.fdd,
         )
-        self.assertIs(type(b), health.HealthAssessment)
-        self.assertEqual(
-            set(b.to_dict()),
-            {
-                "structure_id",
-                "status",
-                "mode_changes",
-                "modal_result",
-                "review_recommended",
-                "review_threshold_pct",
-                "evidence_summary",
-                "limitations",
-            },
-        )
+        assert type(b) is health.HealthAssessment
+        assert set(b.to_dict()) == {
+            "structure_id",
+            "status",
+            "mode_changes",
+            "modal_result",
+            "review_recommended",
+            "review_threshold_pct",
+            "evidence_summary",
+            "limitations",
+        }

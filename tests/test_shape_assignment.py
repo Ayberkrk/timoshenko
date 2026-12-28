@@ -28,23 +28,21 @@ def oracle(matrix, ids):
 
 class ShapeAssignmentTests(unittest.TestCase):
     def test_beats_greedy(self):
-        self.assertEqual(
-            assign_shapes([[(0.9, 0), (0.8, 0.01)], [(0.8, 0.01), None]], [0, 1]), (1, 0)
-        )
+        assert assign_shapes([[(0.9, 0), (0.8, 0.01)], [(0.8, 0.01), None]], [0, 1]) == (1, 0)
 
     def test_both_tie_breaks(self):
-        self.assertEqual(assign_shapes([[(1, 0.02), (1, 0.01)]], [0, 1]), (1,))
-        self.assertEqual(assign_shapes([[(1, 0.01)] * 2] * 2, [10, 2]), (1, 0))
+        assert assign_shapes([[(1, 0.02), (1, 0.01)]], [0, 1]) == (1,)
+        assert assign_shapes([[(1, 0.01)] * 2] * 2, [10, 2]) == (1, 0)
 
     def test_zero_and_unmatched(self):
-        self.assertEqual(assign_shapes([[(0, 0.01)], [None]], [0]), (None, None))
-        self.assertEqual(assign_shapes([[(0, 0)]], [0]), (0,))
-        self.assertEqual(assign_shapes([[], []], []), (None, None))
-        self.assertEqual(assign_shapes([], [4]), ())
+        assert assign_shapes([[(0, 0.01)], [None]], [0]) == (None, None)
+        assert assign_shapes([[(0, 0)]], [0]) == (0,)
+        assert assign_shapes([[], []], []) == (None, None)
+        assert assign_shapes([], [4]) == ()
 
     def test_no_epsilon_reversal(self):
-        self.assertEqual(
-            assign_shapes([[(0.5, 0), (float.fromhex("0x1.0000000000001p-1"), 1)]], [0, 1]), (1,)
+        assert assign_shapes([[(0.5, 0), (float.fromhex("0x1.0000000000001p-1"), 1)]], [0, 1]) == (
+            1,
         )
 
     def test_seeded_oracle(self):
@@ -60,4 +58,4 @@ class ShapeAssignmentTests(unittest.TestCase):
                         ]
                         for _ in range(n)
                     ]
-                    self.assertEqual(assign_shapes(matrix, ids), oracle(matrix, ids), (matrix, ids))
+                    assert assign_shapes(matrix, ids) == oracle(matrix, ids), (matrix, ids)
