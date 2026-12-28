@@ -572,7 +572,7 @@ def test_half_span_uniform_load_matches_fixed_fixed_end_moment_reference():
 
 
 @pytest.mark.parametrize(
-    "load, message",
+    ("load", "message"),
     [
         (lambda: tm.FramePartialUniformLoad(-0.1, 1.0), "non-negative"),
         (lambda: tm.FramePartialUniformLoad(1.0, 1.0), "greater than start"),
@@ -680,7 +680,7 @@ def test_modal_axial_bar_matches_one_element_generalized_eigenvalue():
 
 
 @pytest.mark.parametrize(
-    "beam_scale, stiffness_factor, tolerance",
+    ("beam_scale", "stiffness_factor", "tolerance"),
     [(1e6, 24.0, 2e-3), (1e-6, 6.0, 2e-3)],
 )
 def test_modal_condenses_massless_rotations_in_portal_frame(

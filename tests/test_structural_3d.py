@@ -131,7 +131,7 @@ def test_3d_truss_static_supports_arbitrary_axis():
     assert projected == pytest.approx(expected_extension)
 
 
-@pytest.mark.parametrize("axis", ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)))
+@pytest.mark.parametrize("axis", [(1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)])
 def test_3d_truss_assembly_accepts_global_axis_aligned_members(axis):
     model = StructuralModel3D(
         nodes=(FrameNode3D(0.0, 0.0, 0.0), FrameNode3D(*axis)),

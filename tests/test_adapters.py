@@ -49,7 +49,7 @@ def test_csv_source_batches_with_stable_ids(tmp_path):
 
 
 @pytest.mark.parametrize(
-    "row, message",
+    ("row", "message"),
     [
         ("2024-01-01T00:00:00,a,acc,g,1.0,good,", "timezone"),
         ("0.1,a,acc,g,abc,good,", "invalid observation"),
@@ -436,7 +436,7 @@ def test_mqtt_configuration_validation():
 
 
 @pytest.mark.parametrize(
-    "options, message",
+    ("options", "message"),
     [
         ({"port": 0}, "port must be in 1..65535"),
         ({"port": 65536}, "port must be in 1..65535"),
@@ -487,7 +487,7 @@ def test_mqtt_credentials_tls_and_duplicate_open():
 
 
 @pytest.mark.parametrize(
-    "options, exception, message, started",
+    ("options", "exception", "message", "started"),
     [
         ({"connect_result": 7}, tm.MQTTSourceError, "connect returned error code 7", False),
         ({"reason_code": 5}, tm.MQTTSourceError, "broker rejected the connection: 5", True),
@@ -520,7 +520,7 @@ def test_mqtt_read_requires_open():
 
 
 @pytest.mark.parametrize(
-    "payload, options, message",
+    ("payload", "options", "message"),
     [
         (mqtt_payload("large", 0, 4097), {}, "at most 4096 observations"),
         (b"12345", {"max_payload_bytes": 4}, "payload exceeded 4 bytes"),
@@ -786,7 +786,7 @@ def test_sensorthings_origin_treats_default_port_as_same_origin():
 
 
 @pytest.mark.parametrize(
-    "url, options, message",
+    ("url", "options", "message"),
     [
         ("", {}, "observations_url must be non-empty"),
         ("/Observations", {}, "must be absolute HTTP"),
@@ -828,7 +828,7 @@ def test_sensorthings_constructor_rejects_invalid_configuration(url, options, me
 
 
 @pytest.mark.parametrize(
-    "payload, message",
+    ("payload", "message"),
     [
         (b"not json", "invalid SensorThings observation page"),
         (b"\xff", "invalid SensorThings observation page"),
@@ -862,7 +862,7 @@ def test_sensorthings_rejects_malformed_or_oversized_pages(payload, message):
 
 
 @pytest.mark.parametrize(
-    "phenomenon_time, message",
+    ("phenomenon_time", "message"),
     [
         (None, "phenomenonTime"),
         ("", "phenomenonTime"),
@@ -886,7 +886,7 @@ def test_sensorthings_requires_an_instant_with_a_timezone(phenomenon_time, messa
 
 
 @pytest.mark.parametrize(
-    "item, message",
+    ("item", "message"),
     [
         (1, "must be an Observation JSON object"),
         ({"result": True, "phenomenonTime": "2024-01-01T00:00:00Z"}, "scalar number"),

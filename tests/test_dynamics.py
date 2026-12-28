@@ -58,7 +58,7 @@ def test_base_acceleration_creates_inertia_force_and_serializes():
 
 
 @pytest.mark.parametrize(
-    "times, message",
+    ("times", "message"),
     [
         ([0.0], "at least two"),
         ([0.0, 0.1, 0.19], "uniformly spaced"),
@@ -82,10 +82,10 @@ def test_force_history_shape_and_rayleigh_parameters_are_validated():
 
 @pytest.mark.parametrize(
     ("parameter", "message"),
-    (
+    [
         ("initial_displacements_m", "initial displacements"),
         ("initial_velocities_m_s", "initial velocities"),
-    ),
+    ],
 )
 def test_initial_conditions_on_restrained_dofs_are_rejected(parameter, message):
     model, _, _ = axial_oscillator()

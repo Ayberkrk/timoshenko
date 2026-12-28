@@ -101,7 +101,7 @@ def test_manifest_validation(tmp_path, mutate, message):
 
 
 @pytest.mark.parametrize(
-    "mutate, message",
+    ("mutate", "message"),
     [
         (lambda m: m.update(project=[]), r"project\.id must be a non-empty string"),
         (lambda m: m["project"].update(id=" \t"), r"project\.id must be a non-empty string"),

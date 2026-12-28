@@ -69,7 +69,7 @@ def test_missing_file_can_be_created_and_opened_after_failure(tmp_path):
 
 
 @pytest.mark.parametrize(
-    "header, message",
+    ("header", "message"),
     [
         ("", "CSV must contain a header row with non-empty column names"),
         ("timestamp, ,value\n", "CSV must contain a header row with non-empty column names"),
@@ -95,7 +95,7 @@ def test_invalid_header_can_be_corrected_and_reopened(tmp_path, header, message)
 
 
 @pytest.mark.parametrize(
-    "timestamp, message",
+    ("timestamp", "message"),
     [
         ("not-a-time", "timestamp must be Unix seconds or timezone-aware ISO-8601"),
         ("nan", "timestamp must be finite"),

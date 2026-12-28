@@ -80,7 +80,7 @@ BEAM_CASES = [
 
 
 @pytest.mark.parametrize(
-    "function, load, fields", BEAM_CASES, ids=lambda item: getattr(item, "__name__", "")
+    ("function", "load", "fields"), BEAM_CASES, ids=lambda item: getattr(item, "__name__", "")
 )
 def test_beam_deflection_matches_unit_load_integration(function, load, fields):
     bending, shear = unit_load_deflection(*fields(load))
@@ -174,7 +174,7 @@ def test_thin_wall_cylinder_rejects_invalid_thickness(thickness):
 
 
 @pytest.mark.parametrize(
-    "inner, message",
+    ("inner", "message"),
     [
         (-0.01, "must be non-negative"),
         (0.09, "must be smaller than outer_diameter_m"),
@@ -227,7 +227,8 @@ def test_slenderness_ratio_validation_names_argument():
 
 
 @pytest.mark.parametrize(
-    "sx, sy, txy", [(80e6, -20e6, 35e6), (0.0, 0.0, 50e6), (-40e6, -40e6, 0.0), (10e6, 90e6, -25e6)]
+    ("sx", "sy", "txy"),
+    [(80e6, -20e6, 35e6), (0.0, 0.0, 50e6), (-40e6, -40e6, 0.0), (10e6, 90e6, -25e6)],
 )
 def test_plane_stress_matches_tensor_eigenvalues(sx, sy, txy):
     principal = np.linalg.eigvalsh(np.array([[sx, txy], [txy, sy]]))

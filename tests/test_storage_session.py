@@ -69,7 +69,7 @@ def test_assets_and_relations():
             store.add_relation(tm.Relation("s-1", "mounted_on", "missing"))
 
 
-@pytest.mark.parametrize("asset_id, asset_type", [("", "bridge"), ("bridge-1", "  ")])
+@pytest.mark.parametrize(("asset_id", "asset_type"), [("", "bridge"), ("bridge-1", "  ")])
 def test_asset_rejects_empty_identifiers(asset_id, asset_type):
     with pytest.raises(ValueError, match="asset_id and asset_type must be non-empty"):
         tm.Asset(asset_id, asset_type)
@@ -84,7 +84,7 @@ def test_asset_and_relation_reject_nonmapping_metadata(metadata):
 
 
 @pytest.mark.parametrize(
-    "source, kind, target",
+    ("source", "kind", "target"),
     [(" ", "mounted_on", "bridge-1"), ("s-1", "", "bridge-1"), ("s-1", "mounted_on", " ")],
 )
 def test_relation_rejects_empty_identifiers(source, kind, target):
@@ -439,7 +439,7 @@ def test_store_filters_observations_by_asset_and_time_and_returns_missing_assets
 
 
 @pytest.mark.parametrize(
-    "arguments, message",
+    ("arguments", "message"),
     [
         ({"order_by": "newest"}, "order_by must be"),
         ({"start_timestamp": math.nan}, "start_timestamp must be finite"),
